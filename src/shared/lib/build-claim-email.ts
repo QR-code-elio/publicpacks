@@ -19,7 +19,7 @@ export function buildClaimEmail(input: ClaimEmailInput): ClaimEmailContent {
     htmlContent: `
             <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; color: #333;">
               <h1 style="color: #163446; text-align: center; margin-bottom: 30px;">🎉 Thanks for playing!</h1>
-              <p>Hi ${fullName},</p>
+              <p>Hi ${fullName || "there"},</p>
               <p>Thank you for playing with publipacks! The safest platform to win amazing awards near you!</p>
               <div style="background: #E9F9FF; padding: 20px; border-radius: 12px; margin: 20px 0; border-left: 4px solid #44D2FD;">
                 <p style="margin: 0; font-weight: bold; color: #124258;">👉 Congratulations — you've won a prize!</p>
@@ -37,7 +37,7 @@ export function buildClaimEmail(input: ClaimEmailInput): ClaimEmailContent {
               </div>
             </div>
           `,
-    textContent: `Hi ${fullName},
+    textContent: `Hi ${fullName || "there"},
 
 Thank you for playing with publipacks.com! The safest platform to win amazing awards near you!
 

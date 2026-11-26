@@ -70,6 +70,16 @@ export default function HomePage() {
     cooldown.startCooldown();
   }, [isCooldownScreen, cooldown.startCooldown]);
 
+  // Dev-only shortcut: http://localhost:5173/?mock=claim opens the claim form
+  // with SPONSORS[0] as winner, so submitting really hits the Pipedream webhook.
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const mock = new URLSearchParams(window.location.search).get("mock");
+    if (mock === "claim") game.devGoToScreen("claimReward", MOCK_WINNER);
+    if (mock === "win") game.devGoToScreen("youWon", MOCK_WINNER);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const activeScreen = game.currentScreen;
 
   return (

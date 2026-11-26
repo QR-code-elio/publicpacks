@@ -2,13 +2,14 @@ import React from 'react';
 import { z } from 'zod';
 
 export interface ClaimFormData {
-  firstName: string;
-  lastName: string;
   email: string;
-  phone: string;
 }
 
-/** Payload for claim API - fullName is firstName + lastName */
+/**
+ * Payload for claim API.
+ * Form only collects email now; fullName/phone are kept (empty) so the
+ * Pipedream workflow and Google Sheets columns keep the same shape.
+ */
 export interface ClaimSubmitData {
   fullName: string;
   email: string;
@@ -16,10 +17,7 @@ export interface ClaimSubmitData {
 }
 
 const ClaimFormSchema = z.object({
-  firstName: z.string().min(1, 'First name is required'),
-  lastName: z.string().min(1, 'Last name is required'),
-  email: z.string().min(1, 'Email is required').email('Invalid email address'),
-  phone: z.string().optional(),
+  email: z.string().trim().min(1, 'Email is required').email('Invalid email address'),
 });
 
 type FormErrors = Partial<Record<keyof ClaimFormData, string>>;
@@ -33,12 +31,7 @@ interface ClaimFormProps {
 }
 
 export function ClaimForm({ onSubmit, formRef, onSubmittingChange }: ClaimFormProps) {
-  const [formData, setFormData] = React.useState<ClaimFormData>({
-    firstName: '',
-    lastName: '',
-    email: '',
-    phone: '',
-  });
+  const [formData, setFormData] = React.useState<ClaimFormData>({ email: '' });
   const [errors, setErrors] = React.useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
@@ -53,6 +46,7 @@ export function ClaimForm({ onSubmit, formRef, onSubmittingChange }: ClaimFormPr
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
 
     const result = ClaimFormSchema.safeParse(formData);
     if (!result.success) {
@@ -72,9 +66,9 @@ export function ClaimForm({ onSubmit, formRef, onSubmittingChange }: ClaimFormPr
     onSubmittingChange?.(true);
     try {
       await onSubmit({
-        fullName: `${formData.firstName.trim()} ${formData.lastName.trim()}`.trim(),
-        email: formData.email,
-        phone: formData.phone,
+        fullName: '',
+        email: result.data.email,
+        phone: '',
       });
     } finally {
       setIsSubmitting(false);
@@ -93,38 +87,8 @@ export function ClaimForm({ onSubmit, formRef, onSubmittingChange }: ClaimFormPr
     <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-4 w-full max-w-[224px] mx-auto">
       {/* Title - larger gap before first field per Figma */}
       <h3 className="font-roboto font-black text-xs text-blue-dark uppercase text-center mb-6">
-        Enter Your details to claim your prize
+        Enter your email to claim your prize
       </h3>
-
-      {/* First Name */}
-      <div>
-        <input
-          type="text"
-          value={formData.firstName}
-          onChange={handleChange('firstName')}
-          placeholder="FIRST NAME"
-          autoComplete="given-name"
-          className={inputClass('firstName')}
-        />
-        {errors.firstName && (
-          <p className="mt-1 text-[10px] text-red-500 text-center">{errors.firstName}</p>
-        )}
-      </div>
-
-      {/* Last Name */}
-      <div>
-        <input
-          type="text"
-          value={formData.lastName}
-          onChange={handleChange('lastName')}
-          placeholder="LAST NAME"
-          autoComplete="family-name"
-          className={inputClass('lastName')}
-        />
-        {errors.lastName && (
-          <p className="mt-1 text-[10px] text-red-500 text-center">{errors.lastName}</p>
-        )}
-      </div>
 
       {/* Email */}
       <div>
@@ -141,18 +105,9 @@ export function ClaimForm({ onSubmit, formRef, onSubmittingChange }: ClaimFormPr
         )}
       </div>
 
-      {/* Phone - optional */}
-      <div>
-        <input
-          type="tel"
-          value={formData.phone}
-          onChange={handleChange('phone')}
-          placeholder="PHONE"
-          autoComplete="tel"
-          className={inputClass('phone')}
-        />
-      </div>
-
+      <p className="font-roboto font-bold text-[10px] leading-snug text-blue-dark text-center">
+        If you want to save this voucher, save it in your email.
+      </p>
     </form>
   );
 }

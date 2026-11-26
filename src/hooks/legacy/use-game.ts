@@ -88,6 +88,8 @@ export function useGame() {
     remainingAttempts: attempts.remainingAttempts,
     claimEmail: navigation.claimEmail,
     claimFullName: navigation.claimFullName,
+    // Dev-only: jump straight to a screen with a winner (see ?mock= in home-page)
+    devGoToScreen: navigation.goToScreen,
 
     handleSpin,
     handleSlotComplete,
