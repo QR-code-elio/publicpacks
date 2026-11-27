@@ -2,7 +2,6 @@ import { useCallback } from "react";
 import type { Sponsor } from "@/shared/types";
 import { TIMING, GAME_RULES } from "@/shared/lib/game-config";
 import { pipedreamClient } from "@/shared/api/pipedream-client";
-import { buildClaimEmail } from "@/shared/lib/build-claim-email";
 import { downloadClaimPdf } from "@/shared/lib/download-claim-pdf";
 import {
   lockForExhaustedAttempts,
@@ -101,13 +100,7 @@ export function useGame() {
       const winner = navigation.winner;
       if (winner) {
         try {
-          const claimEmail = buildClaimEmail({
-            fullName: data.fullName,
-            sponsorName: winner.name,
-            sponsorReward: winner.reward,
-            brandUrl: winner.url,
-          });
-
+          // Email is built and sent server-side (Pipedream -> Brevo), see pipedream/send-claim-email.mjs
           await pipedreamClient.submitLead({
             fullName: data.fullName,
             phone: data.phone,
@@ -115,9 +108,6 @@ export function useGame() {
             sponsorName: winner.name,
             sponsorReward: winner.reward,
             brandUrl: winner.url,
-            emailSubject: claimEmail.subject,
-            emailHtml: claimEmail.htmlContent,
-            emailText: claimEmail.textContent,
           });
         } catch (err) {
           console.error("Claim submit error (Pipedream):", err);

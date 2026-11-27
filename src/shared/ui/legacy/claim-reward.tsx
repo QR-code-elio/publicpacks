@@ -2,14 +2,12 @@ import * as React from "react";
 import { z } from "zod";
 import { cn } from "../../lib/utils";
 import type { Sponsor } from "../../types";
-import { pipedreamClient } from "../../api/pipedream-client";
-import { buildClaimEmail } from "../../lib/build-claim-email";
 import { useLanguage } from "../../../providers/language-provider";
 import { trackButtonClick, trackFormFieldInteraction, trackFormSubmit } from "../../lib/analytics";
 
 export interface ClaimRewardProps {
   winner: Sponsor;
-  onSubmit?: (data: { fullName: string; phone: string; email: string }) => void;
+  onSubmit?: (data: { fullName: string; phone: string; email: string }) => void | Promise<void>;
   onBack?: () => void;
   className?: string;
 }
@@ -133,44 +131,11 @@ const ClaimReward = React.forwardRef<HTMLDivElement, ClaimRewardProps>(
       // Clear errors if validation passes
       setErrors({});
       setIsSubmitting(true);
-      console.log("📤 Submitting to Google Sheets...");
 
+      // Sending (Google Sheets + email) happens once, in useGame().handleClaimSubmit.
+      // Sending here too made every /legacy claim deliver two emails.
       try {
-        // Lead + confirmation email via Pipedream (Google Sheets + Resend steps)
-        const claimEmail = buildClaimEmail({
-          fullName,
-          sponsorName: winner.name,
-          sponsorReward: winner.reward,
-          brandUrl: winner.url,
-        });
-
-        const pipedreamSuccess = await pipedreamClient.submitLead({
-          fullName,
-          phone,
-          email,
-          sponsorName: winner.name,
-          sponsorReward: winner.reward,
-          brandUrl: winner.url,
-          emailSubject: claimEmail.subject,
-          emailHtml: claimEmail.htmlContent,
-          emailText: claimEmail.textContent,
-        });
-
-        if (pipedreamSuccess) {
-          console.log("✅ Lead + email payload submitted via Pipedream");
-        } else {
-          console.error("⚠️ Failed to submit via Pipedream, but continuing...");
-        }
-
-        if (onSubmit) {
-          onSubmit({ fullName, phone, email });
-        }
-      } catch (error) {
-        console.error("❌ Error during submission:", error);
-        // Still call onSubmit to not block user flow
-        if (onSubmit) {
-          onSubmit({ fullName, phone, email });
-        }
+        await onSubmit?.({ fullName, phone, email });
       } finally {
         setIsSubmitting(false);
       }

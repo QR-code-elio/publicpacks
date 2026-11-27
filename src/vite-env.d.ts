@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  // Pipedream webhook: Google Sheets + Resend email steps
+  // Pipedream webhook: Google Sheets + Brevo email step
   readonly VITE_PIPEDREAM_WEBHOOK?: string;
 
   // Google Sheets Integration (Secure via Google Apps Script)

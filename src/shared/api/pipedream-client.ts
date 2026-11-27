@@ -5,11 +5,18 @@ interface LeadData {
   sponsorName: string;
   sponsorReward?: string;
   campaignId?: string;
-  /** Email content for Resend step in Pipedream */
-  emailSubject?: string;
-  emailHtml?: string;
-  emailText?: string;
   brandUrl?: string;
+}
+
+const REQUEST_TIMEOUT_MS = 15000;
+const MAX_ATTEMPTS = 3;
+const RETRY_DELAYS_MS = [1000, 3000];
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function newSubmissionId(): string {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
 class PipedreamClient {
@@ -31,7 +38,7 @@ class PipedreamClient {
       hasWebhook: !!this.webhookUrl,
       webhookUrl: this.webhookUrl ? `${this.webhookUrl.substring(0, 30)}...` : "missing",
       email: data.email,
-      hasEmailHtml: !!data.emailHtml,
+      phone: data.phone,
     });
 
     if (!this.webhookUrl) {
@@ -40,6 +47,8 @@ class PipedreamClient {
     }
 
     const payload = {
+      // Idempotency key: the Pipedream step dedupes on it so retries never send a second message
+      submissionId: newSubmissionId(),
       fullName: data.fullName,
       phone: data.phone,
       email: data.email,
@@ -47,59 +56,50 @@ class PipedreamClient {
       reward: data.sponsorReward || "",
       campaignId: data.campaignId || import.meta.env.VITE_CAMPAIGN_ID || "",
       timestamp: new Date().toISOString(),
-      // Consumed by Resend Send Email step in Pipedream
-      emailSubject: data.emailSubject || "",
-      emailHtml: data.emailHtml || "",
-      emailText: data.emailText || "",
       brandUrl: data.brandUrl || "",
     };
 
-    console.log("🌐 Sending POST request to Pipedream (lead + email payload)");
+    console.log("🌐 Sending POST request to Pipedream (lead + email)");
 
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+      const result = await this.postOnce(payload);
+      if (result === "ok") return true;
+      if (result === "fatal" || attempt === MAX_ATTEMPTS) return false;
+      // Same submissionId on every attempt -> Pipedream dedupes, no double emails
+      await sleep(RETRY_DELAYS_MS[attempt - 1] ?? 2000);
+      console.warn(`🔁 Retrying Pipedream submit (attempt ${attempt + 1}/${MAX_ATTEMPTS})`);
+    }
+    return false;
+  }
+
+  private async postOnce(payload: Record<string, unknown>): Promise<"ok" | "retry" | "fatal"> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
     try {
       const response = await fetch(this.webhookUrl, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
+        signal: controller.signal,
+        // lets the request finish even if the user navigates away right after submit
+        keepalive: true,
       });
 
-      console.log("📥 Response status:", response.status, response.statusText);
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        let error: unknown = errorText;
-        try {
-          error = JSON.parse(errorText);
-        } catch {
-          // keep raw text
-        }
-        console.error("❌ Pipedream error:", {
-          status: response.status,
-          statusText: response.statusText,
-          error,
-        });
-        return false;
-      }
-
       const raw = await response.text();
-      if (raw) {
-        try {
-          console.log("✅ Lead submitted successfully via Pipedream:", JSON.parse(raw));
-        } catch {
-          console.log("✅ Lead submitted successfully via Pipedream:", raw);
-        }
-      } else {
-        console.log("✅ Lead submitted successfully via Pipedream (empty body)");
+      if (!response.ok) {
+        console.error("❌ Pipedream error:", { status: response.status, body: raw });
+        // 429 / 5xx are transient; 4xx means the payload was rejected, retrying won't help
+        return response.status === 429 || response.status >= 500 ? "retry" : "fatal";
       }
-      return true;
+
+      console.log("✅ Lead submitted successfully via Pipedream:", raw || "(empty body)");
+      return "ok";
     } catch (error) {
+      // network error or timeout
       console.error("❌ Failed to submit via Pipedream:", error);
-      if (error instanceof Error) {
-        console.error("Error details:", error.message, error.stack);
-      }
-      return false;
+      return "retry";
+    } finally {
+      clearTimeout(timer);
     }
   }
 }
