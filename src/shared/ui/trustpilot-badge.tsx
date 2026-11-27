@@ -7,7 +7,7 @@ const TRUSTPILOT_URL = "https://www.trustpilot.com/review/publipacks.com";
 /**
  * Real TrustScore copied from the Trustpilot page (e.g. 4.5).
  * Keep null until the page exists and has reviews: showing a rating that
- * isn't on Trustpilot is misleading, so without it the badge says "Review us".
+ * isn't on Trustpilot is misleading, so without it the badge shows stars only.
  */
 const TRUSTPILOT_RATING: number | null = null;
 
@@ -68,17 +68,14 @@ export function TrustpilotBadge({ className }: TrustpilotBadgeProps) {
         <span style={{ color: "#FFFFFF" }}>Trustpilot</span>
       </span>
       <span className="h-5 w-px bg-white/40" aria-hidden="true" />
-      {rating !== null ? (
-        <>
-          <span className="inline-flex gap-[2px]" aria-hidden="true">
-            {[0, 1, 2, 3, 4].map((i) => (
-              <StarBox key={i} fill={Math.min(Math.max(rating - i, 0), 1)} />
-            ))}
-          </span>
-          <span className="text-[14px] leading-none">{rating.toFixed(1)}/5</span>
-        </>
-      ) : (
-        <span className="text-[14px] leading-none">Review us</span>
+      {/* Without a real rating: 5 decorative stars, no number (a "rate us" call to action) */}
+      <span className="inline-flex gap-[2px]" aria-hidden="true">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <StarBox key={i} fill={rating !== null ? Math.min(Math.max(rating - i, 0), 1) : 1} />
+        ))}
+      </span>
+      {rating !== null && (
+        <span className="text-[14px] leading-none">{rating.toFixed(1)}/5</span>
       )}
     </a>
   );
