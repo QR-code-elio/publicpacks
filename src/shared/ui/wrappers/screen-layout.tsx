@@ -5,6 +5,7 @@ import { ChainBlockTop } from '@/shared/ui/chain-block-top';
 import { cn } from '@/shared/lib/utils';
 import { useActivityNotifications } from '@/hooks/legacy/use-activity-notifications';
 import { useLanguage } from '@/providers/language-provider';
+import { TrustpilotBadge } from '@/shared/ui/trustpilot-badge';
 
 const PAGE_BG =
   'min-h-dvh w-full bg-page flex flex-col items-center justify-center';
@@ -48,7 +49,7 @@ export function ScreenLayout({
   }, [showActivityNotifications, notifications, topChainText, t]);
 
   return (
-    <div className={cn(PAGE_BG, 'relative', className)}>
+    <div className={cn(PAGE_BG, 'relative pb-16', className)}>
       {chainContent && (
         <div className="absolute top-0 left-1/2 -translate-x-1/2 z-10">
           <ChainBlockTop
@@ -66,6 +67,8 @@ export function ScreenLayout({
       >
         {children}
       </div>
+      {/* Fixed to the viewport so it never pushes the machine/chain blocks or adds scroll */}
+      <TrustpilotBadge className="fixed bottom-3 left-1/2 -translate-x-1/2 z-20" />
     </div>
   );
 }
