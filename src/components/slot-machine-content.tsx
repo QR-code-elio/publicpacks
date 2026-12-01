@@ -40,7 +40,7 @@ const SlotCard = memo(function SlotCard({ sponsor }: { sponsor: Sponsor }) {
         // async: browser decodes off main thread, avoiding frame drops
         decoding="async"
         className="object-contain"
-        style={{ maxHeight: '26px', maxWidth: '60%' }}
+        style={{ maxHeight: `${sponsor.drumLogoHeight ?? 26}px`, maxWidth: '60%' }}
       />
       {sponsor.text && (
         <p

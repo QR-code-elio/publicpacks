@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { SPONSORS } from "@/shared/lib/constants";
 
 interface Notification {
   id: string;
@@ -8,25 +9,14 @@ interface Notification {
   timestamp: number;
 }
 
-// Mock data for winners - consistent "Free Gift from [Sponsor]" format
-const MOCK_WINNERS = [
-  { name: "@emily_rose", prize: "Free Gift from Preply" },
-  { name: "@mike_smith", prize: "Free Gift from Lego" },
-  { name: "@sarah_j", prize: "Free Gift from Adidas" },
-  { name: "@james_bond", prize: "Free Gift from The North Face" },
-  { name: "@jess_87", prize: "Free Gift from FlyLevel" },
-  { name: "@david_k", prize: "Free Gift from Workaway" },
-  { name: "@sophie_m", prize: "Free Gift from El Corte Inglés" },
-  { name: "@thomas_01", prize: "Free Gift from The Farm" },
-  { name: "@olivia_tx", prize: "Free Gift from Disney" },
-  { name: "@daniel_99", prize: "Free Gift from Preply" },
-  { name: "@emma_lee", prize: "Free Gift from Adidas" },
-  { name: "@alex_cruz", prize: "Free Gift from FlyLevel" },
-  { name: "@mia_flores", prize: "Free Gift from The Farm" },
-  { name: "@john_doe", prize: "Free Gift from El Corte Inglés" },
-  { name: "@lisa_ann", prize: "Free Gift from The North Face" },
-  { name: "@chris_wong", prize: "Free Gift from Workaway" },
+// Mock data for winners - "Free Gift from [Sponsor]", sponsors taken from SPONSORS so it never drifts from the reel
+const MOCK_NAMES = [
+  "@emily_rose", "@mike_smith", "@sarah_j", "@james_bond", "@jess_87", "@david_k", "@sophie_m", "@thomas_01", "@olivia_tx", "@daniel_99", "@emma_lee", "@alex_cruz", "@mia_flores", "@john_doe", "@lisa_ann", "@chris_wong",
 ];
+const MOCK_WINNERS = MOCK_NAMES.map((name, i) => ({
+  name,
+  prize: `Free Gift from ${SPONSORS[i % SPONSORS.length].name}`,
+}));
 
 const MAX_NOTIFICATIONS = 2; // Maximum notifications on screen at once (for animation overlap)
 const EMOJIS = ['🔥', '😊', '🎉', '⭐', '💫', '✨'];
