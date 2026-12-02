@@ -181,11 +181,8 @@ export function PrizeScreen({
 
               <div className="w-full h-px bg-[#F2C9A0] my-3" aria-hidden />
 
-              <p className="font-black text-[14px] leading-tight text-[#111D21] text-center">
-                ¡Que no se te pierda!
-              </p>
-              <p className="text-[11px] leading-snug text-[#4A4A4A] text-center mb-2.5">
-                Te lo enviamos a tu correo o descárgalo.
+              <p className="font-black text-[14px] leading-tight text-[#111D21] text-center mb-2.5">
+                Recibe tu premio por correo
               </p>
 
               {/* Email + send, or the "sent" confirmation */}
