@@ -43,7 +43,12 @@ export function useGame() {
         navigation.setWinner(result.winner);
         attempts.resetAttempts();
         writeAttempts(0);
-        setTimeout(() => navigation.goToScreen("successConfetti"), TIMING.TRANSITION_DELAY);
+        const winner = result.winner;
+        setTimeout(() => {
+          // Coupon expiry timer counts from the win, not from opening the prize screen
+          lockForClaimSuccess(winner);
+          navigation.goToScreen("successConfetti");
+        }, TIMING.TRANSITION_DELAY);
       } else {
         attempts.incrementAttempt();
         setTimeout(() => navigation.goToScreen("failedAnimation"), TIMING.TRANSITION_DELAY);
@@ -94,35 +99,27 @@ export function useGame() {
     handleSlotComplete,
     handleFailedAnimationComplete,
     handleSpinAgain,
-    handleSuccessConfettiComplete: () => navigation.goToScreen("youWon"),
-    handleClaim: () => navigation.goToScreen("claimReward"),
-    handleClaimSubmit: async (data: { fullName: string; email: string; phone: string }) => {
+    // Win -> confetti -> one prize screen ("claimSuccess"): send by email and/or download
+    handleSuccessConfettiComplete: () => navigation.goToScreen("claimSuccess"),
+    /** Sends the coupon email from the prize screen. Resolves true when accepted. */
+    handleSendCouponEmail: async (email: string): Promise<boolean> => {
       const winner = navigation.winner;
-      if (winner) {
-        try {
-          // Email is built and sent server-side (Pipedream -> Brevo), see pipedream/send-claim-email.mjs
-          await pipedreamClient.submitLead({
-            fullName: data.fullName,
-            phone: data.phone,
-            email: data.email,
-            sponsorName: winner.name,
-            sponsorReward: winner.reward,
-            brandUrl: winner.url,
-          });
-        } catch (err) {
-          console.error("Claim submit error (Pipedream):", err);
-        }
-        lockForClaimSuccess(winner);
-      }
-      navigation.setClaimEmail(data.email);
-      navigation.setClaimFullName(data.fullName);
-      navigation.goToScreen("claimSuccess");
-    },
-    handleBackFromClaim: () => {
-      if (navigation.winner) {
-        navigation.goToScreen("youWon");
-      } else {
-        reset();
+      if (!winner) return false;
+      try {
+        // Email is built and sent server-side (Pipedream -> Brevo), see pipedream/send-claim-email.mjs
+        const ok = await pipedreamClient.submitLead({
+          fullName: "",
+          phone: "",
+          email,
+          sponsorName: winner.name,
+          sponsorReward: winner.reward,
+          brandUrl: winner.url,
+        });
+        if (ok) navigation.setClaimEmail(email);
+        return ok;
+      } catch (err) {
+        console.error("Claim submit error (Pipedream):", err);
+        return false;
       }
     },
     handlePlayAgainFromSuccess: () => {

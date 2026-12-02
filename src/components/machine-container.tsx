@@ -5,7 +5,7 @@ interface MachineContainerProps {
   children: React.ReactNode;
   /** Optional slot for light bulbs at top of pink container */
   topSlot?: React.ReactNode;
-  variant?: 'default' | 'expanded' | 'form';
+  variant?: 'default' | 'expanded' | 'form' | 'prize';
 }
 
 // 20% extra height at top only (for light bulbs)
@@ -13,7 +13,7 @@ const TOP_EXTENSION_RATIO = 0.2;
 
 const PADDING = 24; // p-6
 
-const HEIGHTS = { default: 260, expanded: 290, form: 360 } as const;
+const HEIGHTS = { default: 260, expanded: 290, form: 360, prize: 470 } as const;
 
 export function MachineContainer({
   children,

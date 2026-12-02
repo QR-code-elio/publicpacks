@@ -92,6 +92,7 @@ export function MainContentContainerWrapper({
       headerText={headerText}
       showChainBlock={showChainBlock ?? false}
       chainBlockText={chainBlockText ?? 'SPIN AGAIN'}
+      chainBlockContent={chainBlockContent}
       centerChildren
       lanternState={lanternState}
       onChainBlockClick={onChainBlockClick}

@@ -26,9 +26,13 @@ export default function LegacyHomePage() {
             onSlotComplete={game.handleSlotComplete}
             onFailedAnimationComplete={game.handleFailedAnimationComplete}
             onSuccessConfettiComplete={game.handleSuccessConfettiComplete}
-            onClaim={game.handleClaim}
-            onClaimSubmit={game.handleClaimSubmit}
-            onBackFromClaim={game.handleBackFromClaim}
+            // The new flow has one prize screen; the old design keeps its own steps
+            onClaim={() => game.devGoToScreen("claimReward")}
+            onClaimSubmit={async (data) => {
+              await game.handleSendCouponEmail(data.email);
+              game.devGoToScreen("claimSuccess");
+            }}
+            onBackFromClaim={() => game.devGoToScreen("youWon")}
             onSpinAgain={game.handleSpinAgain}
             onPlayAgainFromSuccess={game.handlePlayAgainFromSuccess}
             showCooldown={game.isCooldown}

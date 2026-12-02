@@ -5,9 +5,7 @@ import { useGame } from "@/hooks/legacy/use-game";
 import { useCooldownTimer, COOLDOWN_STORAGE_KEY } from "@/hooks/use-cooldown-timer";
 import {
   SpinScreen,
-  WinScreen,
-  ClaimScreen,
-  ClaimSuccessScreen,
+  PrizeScreen,
   TryAgainScreen,
   SuccessConfettiScreen,
   FailedAnimationScreen,
@@ -70,13 +68,14 @@ export default function HomePage() {
     cooldown.startCooldown();
   }, [isCooldownScreen, cooldown.startCooldown]);
 
-  // Dev-only shortcut: http://localhost:5173/?mock=claim opens the claim form
-  // with SPONSORS[0] as winner, so submitting really hits the Pipedream webhook.
+  // Dev-only shortcut: http://localhost:5173/?mock=prize opens the prize screen
+  // with SPONSORS[0] as winner, so "Enviarme el cupón" really hits the Pipedream webhook.
   useEffect(() => {
     if (!import.meta.env.DEV) return;
     const mock = new URLSearchParams(window.location.search).get("mock");
-    if (mock === "claim") game.devGoToScreen("claimReward", MOCK_WINNER);
-    if (mock === "win") game.devGoToScreen("youWon", MOCK_WINNER);
+    if (mock === "prize" || mock === "claim" || mock === "win") {
+      game.devGoToScreen("claimSuccess", MOCK_WINNER);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -109,25 +108,16 @@ export default function HomePage() {
             onComplete={game.handleSlotComplete}
             autoStart
           />
-        ) : activeScreen === "youWon" ? (
-          <WinScreen
-            winner={game.winner || MOCK_WINNER}
-            onClaim={game.handleClaim}
-            onSpinAgain={handleSpinAgain}
-          />
-        ) : activeScreen === "claimReward" ? (
-          <ClaimScreen
-            winner={game.winner || MOCK_WINNER}
-            onSubmit={game.handleClaimSubmit}
-            onBack={game.handleBackFromClaim}
-          />
-        ) : activeScreen === "claimSuccess" ? (
-          <ClaimSuccessScreen
+        ) : activeScreen === "claimSuccess" ||
+          activeScreen === "youWon" ||
+          activeScreen === "claimReward" ? (
+          <PrizeScreen
             winner={game.winner || MOCK_WINNER}
             formattedTime={cooldown.formattedTime}
             remainingSeconds={cooldown.remainingSeconds}
-            onPlayAgain={handlePlayAgain}
+            onSendEmail={game.handleSendCouponEmail}
             onDownloadPdf={game.handleDownloadClaimPdf}
+            onPlayAgain={handlePlayAgain}
           />
         ) : activeScreen === "successConfetti" ? (
           <SuccessConfettiScreen
