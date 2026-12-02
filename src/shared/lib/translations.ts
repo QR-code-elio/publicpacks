@@ -9,6 +9,39 @@
 
 export const translations = {
   // ============================================
+  // CURRENT GAME SCREENS (src/pages/screens/*)
+  // ============================================
+  game: {
+    spinHeader: { en: "SPIN'2'WIN", es: "¡GIRA Y GANA!" },
+    spinButton: { en: "SPIN NOW", es: "¡GIRA LA RULETA!" },
+    tryAgainHeader: { en: "TRY AGAIN", es: "¡INTÉNTALO DE NUEVO!" },
+    betterLuck: { en: "Better Luck Next Spin!", es: "¡A ver si hay más suerte!" },
+    attemptsLeftOne: { en: "1 attempt left", es: "Te queda 1 intento" },
+    attemptsLeft: { en: "{n} attempts left", es: "Te quedan {n} intentos" },
+    comeBackTomorrow: { en: "Try again tomorrow", es: "Vuelve mañana" },
+    nextSpinIn24h: { en: "Next spin unlocks in 24 hours", es: "Nuevo giro en 24 horas" },
+  },
+
+  // Prize screen (src/pages/screens/prize-screen.tsx)
+  prize: {
+    header: { en: "! WINNER !", es: "¡ENHORABUENA!" },
+    yourPrize: { en: "Your prize!", es: "¡Tu premio!" },
+    promoCoupon: { en: "Promo coupon · {brand}", es: "Cupón promocional · {brand}" },
+    getByEmail: { en: "Get your prize by email", es: "Recibe tu premio por correo" },
+    emailPlaceholder: { en: "Email (optional)", es: "Email (opcional)" },
+    send: { en: "Send me the coupon", es: "Enviarme el cupón" },
+    sending: { en: "Sending…", es: "Enviando…" },
+    sentTo: { en: "Sent to {email}", es: "Enviado a {email}" },
+    download: { en: "Download coupon", es: "Descargar cupón" },
+    downloading: { en: "Preparing…", es: "Preparando…" },
+    downloaded: { en: "Coupon downloaded", es: "Cupón descargado" },
+    expiresIn: { en: "Expires in", es: "Caduca en" },
+    errorEmpty: { en: "Enter your email to receive it.", es: "Escribe tu email para recibirlo." },
+    errorInvalid: { en: "That email doesn't look valid.", es: "Ese email no parece válido." },
+    errorSend: { en: "Couldn't send it. Please try again.", es: "No se pudo enviar. Inténtalo de nuevo." },
+  },
+
+  // ============================================
   // MAIN SCREEN (src/components/main-screen.tsx)
   // ============================================
   mainScreen: {
@@ -115,6 +148,7 @@ export const translations = {
   activityNotification: {
     justWon: { en: "{name} just WON! {prize}", es: "{name} ¡acaba de GANAR! {prize}" }, // {name} and {prize} are placeholders
     justWonTop: { en: "{name} JUST WON", es: "{name} ¡ACABA DE GANAR!" }, // Top line for ChainBlockTop banner
+    giftFrom: { en: "Free Gift from {brand}", es: "Regalo gratis de {brand}" }, // Bottom line for ChainBlockTop banner
   },
 
   // ============================================

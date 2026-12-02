@@ -106,8 +106,12 @@ export function ChainBlockTop({ text, lines, className = '', animate = false }: 
             } : undefined}
           >
             <span
-              className="text-[24px] leading-tight text-[#2066BB] uppercase whitespace-nowrap"
-              style={textStyle}
+              className="leading-tight text-[#2066BB] uppercase whitespace-nowrap"
+              style={{
+                ...textStyle,
+                // Shrink long lines (e.g. "@NAME ¡ACABA DE GANAR!") to fit the banner (Bungee ~0.72em per char)
+                fontSize: `min(24px, calc((min(100vw, 360px) - 3.5rem) / ${(Math.max(displayContent.top.length, 1) * 0.72).toFixed(2)}))`,
+              }}
             >
               {displayContent.top}
             </span>

@@ -1,6 +1,7 @@
 import { MachineContainer } from "@/components/machine-container";
 import { MainContentContainerWrapper } from "@/components/main-content-container-wrapper";
 import { ScreenLayout } from "@/shared/ui/wrappers/screen-layout";
+import { useLanguage } from "@/providers/language-provider";
 
 interface TryAgainScreenProps {
   isCooldown: boolean;
@@ -17,6 +18,7 @@ export function TryAgainScreen({
   remainingAttempts,
   onSpinAgain,
 }: TryAgainScreenProps) {
+  const { t } = useLanguage();
   const canSpinNow = !isCooldown || remainingSeconds <= 0;
 
   return (
@@ -25,25 +27,27 @@ export function TryAgainScreen({
         <MachineContainer>
           <MainContentContainerWrapper
             showChainBlock
-            chainBlockText={canSpinNow ? "SPIN NOW" : formattedTime}
+            chainBlockText={canSpinNow ? t('game.spinButton') : formattedTime}
             onChainBlockClick={canSpinNow ? onSpinAgain : undefined}
             chainBlockDisabled={!canSpinNow}
-            headerText="Try Again"
+            headerText={t('game.tryAgainHeader')}
             lanternState="loser"
           >
             <div className="py-14 flex flex-col items-center gap-4">
               <p className="mb-6 font-roboto font-black text-[20px] leading-none text-center uppercase text-[#000000]">
-                Better Luck Next Spin!
+                {t('game.betterLuck')}
               </p>
               {isCooldown ? (
                 <span className="block w-full whitespace-nowrap text-[15px] font-roboto font-black leading-none text-center uppercase text-[#000000]">
-                  Try again tomorrow
+                  {t('game.comeBackTomorrow')}
                   <br />
-                  Next spin unlocks in 24 hours
+                  {t('game.nextSpinIn24h')}
                 </span>
               ) : (
                 <span className="block w-full whitespace-nowrap text-[15px] font-roboto font-black leading-none text-center uppercase text-[#000000]">
-                  {remainingAttempts} {remainingAttempts === 1 ? "attempt" : "attempts"} left
+                  {remainingAttempts === 1
+                    ? t('game.attemptsLeftOne')
+                    : t('game.attemptsLeft', { n: String(remainingAttempts) })}
                 </span>
               )}
             </div>

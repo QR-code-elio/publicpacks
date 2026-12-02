@@ -6,6 +6,7 @@ import { MainContentContainerWrapper } from "@/components/main-content-container
 import { ScreenLayout } from "@/shared/ui/wrappers/screen-layout";
 import { SPONSORS } from "@/shared/lib/constants";
 import type { Sponsor } from "@/shared/types";
+import { useLanguage } from "@/providers/language-provider";
 
 interface SpinScreenProps {
   onComplete: (result: { winner: Sponsor | null; isWin: boolean }) => void;
@@ -14,6 +15,7 @@ interface SpinScreenProps {
 }
 
 export function SpinScreen({ onComplete, autoStart = true }: SpinScreenProps) {
+  const { t } = useLanguage();
   const slotMachineProps = useMemo(
     () => ({
       sponsors: SPONSORS,
@@ -24,13 +26,13 @@ export function SpinScreen({ onComplete, autoStart = true }: SpinScreenProps) {
   );
 
   return (
-    <ScreenLayout topChainText="SPIN NOW" showActivityNotifications>
+    <ScreenLayout topChainText={t('game.spinHeader')} showActivityNotifications>
       <div className="relative w-full max-w-[360px] flex flex-col items-center overflow-visible mb-[112px]">
         <MachineContainer variant="expanded">
           <MainContentContainerWrapper
             slotMachine={slotMachineProps}
-            headerText="SPIN'2'WIN"
-            chainBlockText="SPIN NOW"
+            headerText={t('game.spinHeader')}
+            chainBlockText={t('game.spinButton')}
           />
         </MachineContainer>
       </div>

@@ -5,6 +5,7 @@ import { MainContentContainerWrapper } from "@/components/main-content-container
 import { ScreenLayout } from "@/shared/ui/wrappers/screen-layout";
 import { trackButtonClick } from "@/shared/lib/analytics";
 import type { Sponsor } from "@/shared/types";
+import { useLanguage } from "@/providers/language-provider";
 
 /**
  * One screen to get the prize (replaces Win -> Claim form -> Congratulations).
@@ -21,15 +22,12 @@ interface PrizeScreenProps {
   /** Sends the coupon email; resolves true when it was accepted */
   onSendEmail: (email: string) => Promise<boolean>;
   onDownloadPdf: () => Promise<void>;
-  /** Shown as "SPIN NOW" on the chain block once the timer has run out */
+  /** Shown as the spin button on the chain block once the timer has run out */
   onPlayAgain: () => void;
 }
 
-const EmailSchema = z
-  .string()
-  .trim()
-  .min(1, "Escribe tu email para recibirlo.")
-  .email("Ese email no parece válido.");
+// Messages are translation keys (prize.*)
+const EmailSchema = z.string().trim().min(1, "prize.errorEmpty").email("prize.errorInvalid");
 
 const BUNGEE_STROKE = {
   fontFamily: "Bungee, sans-serif",
@@ -76,9 +74,10 @@ function CheckIcon() {
 
 /** Green chain-block content: "Caduca en" + countdown */
 function ExpiryTimer({ time }: { time: string }) {
+  const { t } = useLanguage();
   return (
     <div className="flex flex-col items-center justify-center px-4 py-1 leading-none">
-      <span className="font-roboto font-bold text-[11px] text-[#2F6B1E] mb-0.5">Caduca en</span>
+      <span className="font-roboto font-bold text-[11px] text-[#2F6B1E] mb-0.5">{t('prize.expiresIn')}</span>
       <span className="text-[30px] leading-none whitespace-nowrap" style={BUNGEE_STROKE}>
         {time}
       </span>
@@ -94,6 +93,7 @@ export function PrizeScreen({
   onDownloadPdf,
   onPlayAgain,
 }: PrizeScreenProps) {
+  const { t } = useLanguage();
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
@@ -108,18 +108,18 @@ export function PrizeScreen({
 
     const result = EmailSchema.safeParse(email);
     if (!result.success) {
-      setError(result.error.issues[0]?.message ?? "Ese email no parece válido.");
+      setError(result.error.issues[0]?.message ?? "prize.errorInvalid");
       return;
     }
 
-    trackButtonClick("Enviarme el cupón");
+    trackButtonClick("Send coupon email");
     setIsSending(true);
     try {
       const ok = await onSendEmail(result.data);
       if (ok) {
         setSentTo(result.data);
       } else {
-        setError("No se pudo enviar. Inténtalo de nuevo.");
+        setError("prize.errorSend");
       }
     } finally {
       setIsSending(false);
@@ -128,7 +128,7 @@ export function PrizeScreen({
 
   const handleDownload = async () => {
     if (downloadState === "loading") return;
-    trackButtonClick("Descargar cupón");
+    trackButtonClick("Download coupon");
     setDownloadState("loading");
     try {
       await onDownloadPdf();
@@ -140,15 +140,15 @@ export function PrizeScreen({
   };
 
   return (
-    <ScreenLayout topChainText="! WINNER !" showActivityNotifications>
+    <ScreenLayout>
       <div className="relative w-full max-w-[360px] flex flex-col items-center overflow-visible mb-[112px]">
         <MachineContainer variant="prize">
           <MainContentContainerWrapper
             showChainBlock
-            headerText="! WINNER !"
+            headerText={t('prize.header')}
             lanternState="winner"
             {...(isExpired
-              ? { chainBlockText: "SPIN NOW", onChainBlockClick: onPlayAgain }
+              ? { chainBlockText: t('game.spinButton'), onChainBlockClick: onPlayAgain }
               : { chainBlockContent: <ExpiryTimer time={formattedTime} /> })}
           >
             <div className="flex flex-col items-center w-full max-w-[260px] mx-auto px-1 py-4 font-roboto">
@@ -162,7 +162,7 @@ export function PrizeScreen({
                 className="text-[15px] leading-none text-[#FF8B00] mb-3"
                 style={{ fontFamily: "Bungee, sans-serif" }}
               >
-                ¡Tu premio!
+                {t('prize.yourPrize')}
               </p>
 
               {/* Coupon "ticket" */}
@@ -175,14 +175,14 @@ export function PrizeScreen({
                   {winner.reward}
                 </p>
                 <p className="mt-1 text-[10px] leading-tight text-[#C86A00]">
-                  Cupón promocional · {winner.name}
+                  {t('prize.promoCoupon', { brand: winner.name })}
                 </p>
               </div>
 
               <div className="w-full h-px bg-[#F2C9A0] my-3" aria-hidden />
 
               <p className="font-black text-[14px] leading-tight text-[#111D21] text-center mb-2.5">
-                Recibe tu premio por correo
+                {t('prize.getByEmail')}
               </p>
 
               {/* Email + send, or the "sent" confirmation */}
@@ -192,7 +192,7 @@ export function PrizeScreen({
                   className="w-full flex items-center justify-center gap-1.5 rounded-[8px] bg-[#E3F9D8] border border-[#AEFB8B] px-3 py-2 text-[12px] font-bold text-[#2F7A1F]"
                 >
                   <CheckIcon />
-                  <span className="truncate">Enviado a {sentTo}</span>
+                  <span className="truncate">{t('prize.sentTo', { email: sentTo })}</span>
                 </div>
               ) : (
                 <form onSubmit={handleSend} noValidate className="w-full">
@@ -209,7 +209,7 @@ export function PrizeScreen({
                         setEmail(e.target.value);
                         if (error) setError(null);
                       }}
-                      placeholder="Email (opcional)"
+                      placeholder={t('prize.emailPlaceholder')}
                       aria-invalid={error ? true : undefined}
                       className={`w-full h-9 rounded-[8px] border-2 bg-white pl-9 pr-3 text-[13px] text-[#111D21] placeholder:text-[#9A9A9A] focus:outline-none focus:ring-2 ${
                         error
@@ -220,7 +220,7 @@ export function PrizeScreen({
                   </label>
                   {error && (
                     <p role="alert" className="mt-1 text-[11px] text-red-600 text-center">
-                      {error}
+                      {t(error)}
                     </p>
                   )}
                   <button
@@ -229,7 +229,7 @@ export function PrizeScreen({
                     className="mt-2 w-full h-9 rounded-[8px] bg-[#FF8B00] text-white text-[13px] font-bold flex items-center justify-center gap-2 shadow-[0_2px_6px_rgba(255,139,0,0.35)] active:scale-[0.98] disabled:opacity-60"
                   >
                     <SendIcon />
-                    {isSending ? "Enviando…" : "Enviarme el cupón"}
+                    {isSending ? t('prize.sending') : t('prize.send')}
                   </button>
                 </form>
               )}
@@ -242,10 +242,10 @@ export function PrizeScreen({
               >
                 {downloadState === "done" ? <CheckIcon /> : <DownloadIcon />}
                 {downloadState === "loading"
-                  ? "Preparando…"
+                  ? t('prize.downloading')
                   : downloadState === "done"
-                    ? "Cupón descargado"
-                    : "Descargar cupón"}
+                    ? t('prize.downloaded')
+                    : t('prize.download')}
               </button>
             </div>
           </MainContentContainerWrapper>

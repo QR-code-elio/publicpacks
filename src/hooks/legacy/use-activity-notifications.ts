@@ -15,7 +15,7 @@ const MOCK_NAMES = [
 ];
 const MOCK_WINNERS = MOCK_NAMES.map((name, i) => ({
   name,
-  prize: `Free Gift from ${SPONSORS[i % SPONSORS.length].name}`,
+  prize: SPONSORS[i % SPONSORS.length].name, // brand; shown as "Free Gift from {brand}" via translations
 }));
 
 const MAX_NOTIFICATIONS = 2; // Maximum notifications on screen at once (for animation overlap)

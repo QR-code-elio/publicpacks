@@ -6,6 +6,7 @@ import { cn } from '@/shared/lib/utils';
 import { useActivityNotifications } from '@/hooks/legacy/use-activity-notifications';
 import { useLanguage } from '@/providers/language-provider';
 import { TrustpilotBadge } from '@/shared/ui/trustpilot-badge';
+import { LanguageSwitcher } from '@/shared/ui/language-switcher';
 
 const PAGE_BG =
   'min-h-dvh w-full bg-page flex flex-col items-center justify-center';
@@ -38,7 +39,7 @@ export function ScreenLayout({
       return {
         lines: {
           top: `${n.emoji} ${t('activityNotification.justWonTop', { name: n.name })}`,
-          bottom: n.prize,
+          bottom: t('activityNotification.giftFrom', { brand: n.prize }),
         },
         animate: true,
       };
@@ -67,6 +68,8 @@ export function ScreenLayout({
       >
         {children}
       </div>
+      {/* Top-right corner, clear of the centered banner chains */}
+      <LanguageSwitcher className="fixed top-2 right-2 z-40" />
       {/* Fixed to the viewport so it never pushes the machine/chain blocks or adds scroll */}
       <TrustpilotBadge className="fixed bottom-3 left-1/2 -translate-x-1/2 z-20" />
     </div>

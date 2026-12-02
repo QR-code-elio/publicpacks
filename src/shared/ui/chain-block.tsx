@@ -17,7 +17,10 @@ const CHAIN_SRC = '/design/chains/full-chain.svg';
 
 export function ChainBlock({ text = '', children, className = '', onClick, disabled }: ChainBlockProps) {
   return (
-    <div className={cn('absolute left-1/2 -translate-x-1/2  flex flex-col items-center w-full -z-1', className)}>
+    <div
+      className={cn('absolute left-1/2 -translate-x-1/2  flex flex-col items-center w-full -z-1', className)}
+      style={{ containerType: 'inline-size' }}
+    >
       {/* Chains container - positioned to start from bottom of parent */}
       <div className="relative w-[71%] h-[80px]">
         {/* Left chain */}
@@ -71,6 +74,8 @@ export function ChainBlock({ text = '', children, className = '', onClick, disab
               WebkitTextStroke: '2px #FF8B00',
               textShadow: '0px 0px 5px rgba(0, 0, 0, 0.25)',
               fontFamily: 'Bungee, sans-serif',
+              // shrink long labels so the button stays inside the machine width
+              fontSize: `min(40px, ${(80 / (Math.max(text.length, 1) * 0.72)).toFixed(2)}cqw)`,
             }}
           >
             {text}
